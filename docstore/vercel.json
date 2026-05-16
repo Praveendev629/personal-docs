@@ -1,0 +1,31 @@
+{
+  "buildCommand": "cd ../.. && pnpm run typecheck:libs && cd artifacts/docstore && pnpm run build",
+  "outputDirectory": "dist/public",
+  "installCommand": "cd ../.. && pnpm install",
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/dropbox/token", "destination": "/api/dropbox/token" },
+    { "source": "/api/dropbox/files", "destination": "/api/dropbox/files" },
+    { "source": "/api/dropbox/upload", "destination": "/api/dropbox/upload" },
+    { "source": "/api/dropbox/delete", "destination": "/api/dropbox/delete" },
+    { "source": "/api/dropbox/link", "destination": "/api/dropbox/link" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    }
+  ]
+}
