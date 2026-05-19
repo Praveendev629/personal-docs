@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "description": "Praveen's personal secure file vault",
   "engines": {
-    "node": "18.x"
+    "node": "24.x"
   }
 }
