@@ -1,5 +1,6 @@
-export default async function handler(req, res) {
-  // Allow CORS for same-origin requests
+// Vercel serverless function — CommonJS (required for Vercel Node runtime)
+module.exports = async function handler(req, res) {
+  // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -7,7 +8,9 @@ export default async function handler(req, res) {
   const { DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN } = process.env;
 
   if (!DROPBOX_APP_KEY || !DROPBOX_APP_SECRET || !DROPBOX_REFRESH_TOKEN) {
-    return res.status(500).json({ error: 'Dropbox credentials not configured. Please set environment variables.' });
+    return res.status(500).json({
+      error: 'Dropbox credentials not configured. Add DROPBOX_APP_KEY, DROPBOX_APP_SECRET, and DROPBOX_REFRESH_TOKEN to Vercel environment variables.',
+    });
   }
 
   try {
@@ -18,7 +21,8 @@ export default async function handler(req, res) {
       client_secret: DROPBOX_APP_SECRET,
     });
 
-    const response = await fetch('https://api.dropboxapi.com/oauth2/token', {
+    // CORRECT Dropbox OAuth2 token URL (NOT api.dropboxapi.com)
+    const response = await fetch('https://api.dropbox.com/oauth2/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString(),
@@ -27,15 +31,19 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(400).json({ error: data.error_description || 'Token refresh failed' });
+      console.error('Dropbox token error:', data);
+      return res.status(400).json({
+        error: data.error_description || data.error || 'Token refresh failed',
+      });
     }
 
-    // Return only the access token and expiry - never expose secrets
+    // Return only access token — never expose app secret or refresh token
     return res.status(200).json({
       access_token: data.access_token,
       expires_in: data.expires_in || 14400,
     });
   } catch (err) {
+    console.error('Handler error:', err);
     return res.status(500).json({ error: 'Internal server error: ' + err.message });
   }
-}
+};
